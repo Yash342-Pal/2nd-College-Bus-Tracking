@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart College Bus Tracking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg">
+
+<div class="card">
+  <div class="emoji">🚌</div>
+  <h1>Smart College Bus Tracking</h1>
+  <p class="sub">Real-time tracking • Safe travel • Zero waiting</p>
+
+  <div class="chips">
+    <span>📍 Live Location</span>
+    <span>⚠️ Instant Alerts</span>
+    <span>🛡 Student Safety</span>
+  </div>
+
+  <h3>Select Your Role</h3>
+
+  <div class="btns">
+    <button class="driver" onclick="goDriver()">👨‍✈️ Driver</button>
+    <button class="student" onclick="goStudent()">🎓 Student</button>
+  </div>
+
+  <p class="footer">Designed for Smart Campuses & Communities</p>
+</div>
+
+<!-- SETTINGS ICON -->
+<div class="settings-btn" onclick="toggleSettings()">⚙️</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settingsPanel" class="settings-panel">
+  <h3>Settings</h3>
+
+  <label>
+    <input type="checkbox" id="toggleBus" checked />
+    Show Bus
+  </label>
+
+  <label>
+    <input type="checkbox" id="toggleStudent" checked />
+    Show My Location
+  </label>
+
+  <label>
+    <input type="checkbox" id="toggleAutoCenter" checked />
+    Auto Center Map
+  </label>
+
+  <button onclick="closeSettings()">Close</button>
+</div>
+
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Bus Tracking</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body>
+    <!-- ⚙️ Settings Button -->
+<div class="settings-btn" onclick="toggleSettings()">⚙️</div>
+
+<!-- ⚙️ Settings Panel -->
+<div id="settingsPanel" class="settings-panel">
+  <h3>Settings</h3>
+
+  <label>
+    <input type="checkbox" id="toggleStudent" checked>
+    Show My Location
+  </label>
+
+  <label>
+    <input type="checkbox" id="toggleBus" checked>
+    Show Bus
+  </label>
+
+  <label>
+    <input type="checkbox" id="toggleAutoCenter" checked>
+    Auto Center Map
+  </label>
+
+  <button onclick="closeSettings()">Close</button>
+</div>
+
+  <div id="map"></div>
+
+  <!-- 👇 YE INFO BOX MUST HAI -->
+  <div id="info" class="info-box">
+    Loading distance & ETA...
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
