@@ -1,146 +1,95 @@
-/* ================= NAVIGATION ================= */
-
+// ================= NAVIGATION =================
 function goDriver() {
-  location.href = "driver.html";
+  window.location.href = "driver.html";
 }
 
 function goStudent() {
-  location.href = "student.html";
+  window.location.href = "student.html";
+}
+
+function startDriver() {
+  window.location.href = "track.html";
 }
 
 function trackBus() {
-  location.href = "track.html";
+  const bus = document.getElementById("bus").value;
+  localStorage.setItem("selectedBus", bus);
+  window.location.href = "track.html";
 }
 
-/* ================= DRIVER MODE (DEMO GPS) ================= */
-
-let demoLat = 22.7185;
-let demoLng = 75.8565;
-
-function startDriver() {
-  const status = document.getElementById("status");
-  if (status) status.innerText = "GPS ON";
-
-  setInterval(() => {
-    demoLat += 0.0003;
-    demoLng += 0.00025;
-
-    localStorage.setItem(
-      "busLocation",
-      JSON.stringify({ lat: demoLat, lng: demoLng })
-    );
-  }, 2000);
-}
-
-/* ================= SETTINGS ================= */
-
+// ================= SETTINGS =================
 function toggleSettings() {
   const panel = document.getElementById("settingsPanel");
-  if (!panel) return;
-
-  panel.style.display =
-    panel.style.display === "block" ? "none" : "block";
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
 }
 
-function closeSettings() {
-  const panel = document.getElementById("settingsPanel");
-  if (panel) panel.style.display = "none";
-}
-
-/* ================= MAP + TRACKING ================= */
-
+// ================= MAP + TRACKING =================
 if (document.getElementById("map")) {
+  const selectedBus = localStorage.getItem("selectedBus") || "bus1";
 
-  // 🎓 Student fixed demo location
-  const studentLocation = [22.7205, 75.8585];
+  // Student fixed demo location
+  const studentLocation = [22.7196, 75.8577];
 
-  // 🗺️ Map init
+  // Initial bus locations
+  const buses = {
+    bus1: { lat: 22.7155, lng: 75.8520 },
+    bus2: { lat: 22.7100, lng: 75.8480 }
+  };
+
+  let busLat = buses[selectedBus].lat;
+  let busLng = buses[selectedBus].lng;
+
+  // Map init
   const map = L.map("map").setView(studentLocation, 14);
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "© OpenStreetMap"
   }).addTo(map);
 
-  // 🚌 Bus icon
+  // Icons
   const busIcon = L.icon({
     iconUrl: "https://img.icons8.com/color/48/bus.png",
     iconSize: [48, 48],
     iconAnchor: [24, 24]
   });
 
-  // 🎓 Student icon
   const studentIcon = L.icon({
     iconUrl: "https://img.icons8.com/color/48/student-male.png",
     iconSize: [40, 40],
     iconAnchor: [20, 20]
   });
 
-  // initial bus location
-  let busLat = demoLat;
-  let busLng = demoLng;
 
-  const busMarker = L.marker([busLat, busLng], { icon: busIcon })
-    .addTo(map)
-    .bindPopup("🚌 College Bus");
+  // Markers
+  const busMarker = L.marker([busLat, busLng], {
+    icon: busIcon
+  }).addTo(map).bindPopup("🚌 College Bus");
 
-  const studentMarker = L.marker(studentLocation, { icon: studentIcon })
-    .addTo(map)
-    .bindPopup("🎓 You are here")
-    .openPopup();
+  const studentMarker = L.marker(studentLocation, {
+    icon: studentIcon
+  }).addTo(map).bindPopup("🎓 You are here").openPopup();
 
-  // 📐 Distance (Haversine)
+  // Distance calculation
   function getDistance(lat1, lon1, lat2, lon2) {
     const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
-
     const a =
       Math.sin(dLat / 2) ** 2 +
       Math.cos(lat1 * Math.PI / 180) *
       Math.cos(lat2 * Math.PI / 180) *
       Math.sin(dLon / 2) ** 2;
-
-    return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2);
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
-  // 🔁 Update loop
+  // ================= BUS MOVEMENT =================
   setInterval(() => {
+    // 🔥 BUS ACTUALLY MOVES HERE
+    busLat += 0.00025;
+    busLng += 0.00015;
 
-    // get latest bus location
-    const stored = localStorage.getItem("busLocation");
-    if (stored) {
-      const data = JSON.parse(stored);
-      busLat = data.lat;
-      busLng = data.lng;
-    }
+    busMarker.setLatLng([busLat, busLng]);
 
-    // settings toggles
-    const showBus =
-      document.getElementById("toggleBus")?.checked ?? true;
-
-    const showStudent =
-      document.getElementById("toggleStudent")?.checked ?? true;
-
-    const autoCenter =
-      document.getElementById("toggleAutoCenter")?.checked ?? true;
-
-    // bus visibility
-    if (showBus) {
-      if (!map.hasLayer(busMarker)) busMarker.addTo(map);
-      busMarker.setLatLng([busLat, busLng]);
-      if (autoCenter) map.panTo([busLat, busLng]);
-    } else {
-      if (map.hasLayer(busMarker)) map.removeLayer(busMarker);
-    }
-
-    // student visibility
-    if (showStudent) {
-      if (!map.hasLayer(studentMarker)) studentMarker.addTo(map);
-    } else {
-      if (map.hasLayer(studentMarker)) map.removeLayer(studentMarker);
-    }
-
-    // distance & ETA
     const distance = getDistance(
       studentLocation[0],
       studentLocation[1],
@@ -148,14 +97,42 @@ if (document.getElementById("map")) {
       busLng
     );
 
-    const eta = Math.round((distance / 30) * 60); // 30 km/h avg
+    const eta = Math.max(1, Math.round((distance / 25) * 60));
 
-    const info = document.getElementById("info");
-    if (info) {
-      info.innerHTML =
-        `🚌 Distance: <b>${distance} km</b><br>` +
-        `⏱️ ETA: <b>${eta} min</b>`;
-    }
+    // Update info box
+    document.getElementById("info").innerHTML = `
+      🚌 Distance: ${distance.toFixed(2)} km <br>
+      ⏱️ ETA: ${eta} min
+    `;
+
+    map.panTo([busLat, busLng], { animate: true });
 
   }, 2000);
 }
+
+// ================= SETTINGS HTML INJECT =================
+const settingsBtn = document.getElementById("settingsBtn");
+const settingsPanel = document.getElementById("settingsPanel");
+const closeSettings = document.getElementById("closeSettings");
+
+settingsBtn.onclick = () => {
+  settingsPanel.style.display =
+    settingsPanel.style.display === "block" ? "none" : "block";
+};
+
+closeSettings.onclick = () => {
+  settingsPanel.style.display = "none";
+};
+
+// SETTINGS ACTIONS
+document.getElementById("optLocation").onchange = (e) => {
+  console.log("Location:", e.target.checked);
+};
+
+document.getElementById("optBus").onchange = (e) => {
+  console.log("Bus:", e.target.checked);
+};
+
+document.getElementById("optETA").onchange = (e) => {
+  console.log("ETA:", e.target.checked);
+};
