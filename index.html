@@ -6,6 +6,9 @@
 </head>
 <body class="bg">
 
+  <div id="settingsBtn">⚙️</div>
+
+
 <div class="card">
   <div class="emoji">🚌</div>
   <h1>Smart College Bus Tracking</h1>
@@ -27,30 +30,32 @@
   <p class="footer">Designed for Smart Campuses & Communities</p>
 </div>
 
-<!-- SETTINGS ICON -->
-<div class="settings-btn" onclick="toggleSettings()">⚙️</div>
+<!-- Settings Button -->
+<!-- Settings Icon -->
+<div id="settingsBtn">⚙️</div>
 
-<!-- SETTINGS PANEL -->
-<div id="settingsPanel" class="settings-panel">
+<!-- Settings Panel -->
+<div id="settingsPanel">
   <h3>Settings</h3>
 
-  <label>
-    <input type="checkbox" id="toggleBus" checked />
-    Show Bus
-  </label>
+  <div class="setting-item">
+    <input type="checkbox" id="optLocation" checked>
+    <label for="optLocation">Show My Location</label>
+  </div>
 
-  <label>
-    <input type="checkbox" id="toggleStudent" checked />
-    Show My Location
-  </label>
+  <div class="setting-item">
+    <input type="checkbox" id="optBus" checked>
+    <label for="optBus">Show Bus</label>
+  </div>
 
-  <label>
-    <input type="checkbox" id="toggleAutoCenter" checked />
-    Auto Center Map
-  </label>
+  <div class="setting-item">
+    <input type="checkbox" id="optETA" checked>
+    <label for="optETA">Show ETA & Distance</label>
+  </div>
 
-  <button onclick="closeSettings()">Close</button>
+  <button id="closeSettings">Close</button>
 </div>
+
 
 
 <script src="script.js"></script>
